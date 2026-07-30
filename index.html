@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1c2f3d">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Tapan Telecom — Shop Manager</title>
+<style>
+:root{
+  --paper:#f7f2e6;
+  --paper-line:#e4d9c1;
+  --ink:#1c2f3d;
+  --ink-soft:#4a5b68;
+  --ledger-red:#a3372f;
+  --green:#2f6b4f;
+  --green-soft:#e6f0ea;
+  --mustard:#d99b2b;
+  --mustard-soft:#fbead0;
+  --due-bg:#fbeceb;
+  --border:#dfd3b6;
+  --white:#fffdf8;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;font-family:'Segoe UI',Roboto,Arial,sans-serif;
+  background:var(--paper);
+  color:var(--ink);
+  background-image:
+    linear-gradient(var(--paper-line) 1px, transparent 1px);
+  background-size: 100% 32px;
+}
+.app{max-width:1080px;margin:0 auto;padding:16px 16px 50px;position:relative;}
+.app::before{
+  content:'';position:absolute;top:0;bottom:0;left:52px;width:2px;background:var(--ledger-red);opacity:.35;
+}
+@media(max-width:640px){ .app::before{display:none;} }
+
+/* HEADER */
+.header{
+  background:var(--ink);color:var(--white);border-radius:10px;padding:18px 22px;
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;
+  box-shadow:0 4px 14px rgba(28,47,61,.25);
+}
+.header .brand{display:flex;align-items:center;gap:12px;}
+.header .logo{
+  width:42px;height:42px;border-radius:8px;background:var(--mustard);color:var(--ink);
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;
+}
+.header h1{margin:0;font-size:17px;letter-spacing:.2px;}
+.header .sub{font-size:11px;color:#c9d3da;margin-top:2px;}
+.header .today{font-size:12px;background:#2a3f4f;padding:6px 12px;border-radius:6px;color:#dfe6ea;}
+
+/* SUMMARY STRIP */
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px;}
+.sumcard{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;}
+.sumcard .n{font-size:19px;font-weight:800;color:var(--ink);}
+.sumcard .n.due{color:var(--ledger-red);}
+.sumcard .n.green{color:var(--green);}
+.sumcard .l{font-size:10.5px;color:var(--ink-soft);margin-top:3px;text-transform:uppercase;letter-spacing:.4px;}
+
+/* TABS */
+.tabbar{display:flex;gap:6px;overflow-x:auto;margin-bottom:16px;}
+.tab{
+  padding:9px 16px;border-radius:20px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;
+  border:1px solid var(--border);background:var(--white);color:var(--ink-soft);
+}
+.tab.active{background:var(--ledger-red);color:#fff;border-color:var(--ledger-red);}
+
+/* PANELS */
+.panel{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:16px;}
+.panel h3{margin:0 0 3px;color:var(--ink);font-size:16px;}
+.panel .panelsub{color:var(--ink-soft);font-size:12px;margin-bottom:16px;}
+.hidden{display:none !important;}
+
+/* FORMS */
+.formrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:flex-end;}
+.fitem{display:flex;flex-direction:column;gap:4px;}
+.fitem label{font-size:10.5px;color:var(--ink-soft);font-weight:700;text-transform:uppercase;letter-spacing:.3px;}
+.fitem input, .fitem select{
+  padding:9px 11px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-family:inherit;min-width:120px;
+}
+.fitem input:focus, .fitem select:focus{outline:none;border-color:var(--ledger-red);}
+.btn{border:none;border-radius:6px;padding:10px 18px;font-size:13px;font-weight:700;cursor:pointer;}
+.btn-red{background:var(--ledger-red);color:#fff;}
+.btn-red:hover{background:#8a2c26;}
+.btn-green{background:var(--green);color:#fff;}
+.btn-green:hover{background:#245a41;}
+.btn-outline{background:#fff;border:1px solid var(--border);color:var(--ink);}
+.btn-outline:hover{border-color:var(--ledger-red);color:var(--ledger-red);}
+.btn-sm{padding:5px 10px;font-size:11.5px;border-radius:5px;}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th,td{padding:9px 10px;border-bottom:1px solid var(--border);text-align:left;}
+th{background:#f3ead6;color:var(--ink-soft);font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;}
+td.num{font-variant-numeric:tabular-nums;}
+.badge{padding:2px 9px;border-radius:12px;font-size:11px;font-weight:700;}
+.badge.due{background:var(--due-bg);color:var(--ledger-red);}
+.badge.clear{background:var(--green-soft);color:var(--green);}
+.badge.low{background:var(--due-bg);color:var(--ledger-red);}
+.badge.ok{background:var(--green-soft);color:var(--green);}
+.empty{color:var(--ink-soft);font-size:12.5px;text-align:center;padding:24px;}
+.rowbtns{display:flex;gap:6px;}
+.miniamount{font-weight:700;}
+.miniamount.pos{color:var(--green);}
+.miniamount.neg{color:var(--ledger-red);}
+
+/* CUSTOMER KHATA CARD */
+.custlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:6px;}
+.custcard{border:1px solid var(--border);border-radius:8px;padding:14px;background:#fffdf8;cursor:pointer;transition:.12s;}
+.custcard:hover{border-color:var(--ledger-red);}
+.custcard.active{border-color:var(--ledger-red);box-shadow:0 0 0 1px var(--ledger-red);}
+.custcard .cname{font-weight:700;font-size:13.5px;}
+.custcard .cphone{font-size:11px;color:var(--ink-soft);margin:2px 0 8px;}
+.custcard .cdue{font-size:17px;font-weight:800;}
+.custcard .cdue.zero{color:var(--green);}
+.custcard .cdue.pos{color:var(--ledger-red);}
+.ledgerbox{border-top:2px dashed var(--border);margin-top:16px;padding-top:14px;}
+.ledgerentry{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:12.5px;}
+.ledgerentry .le-note{color:var(--ink-soft);font-size:11px;}
+
+@media(max-width:600px){
+  .formrow{flex-direction:column;align-items:stretch;}
+  .fitem input, .fitem select{min-width:0;}
+}
+
+/* LOGIN SCREEN */
+.loginwrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;}
+.logincard{
+  background:var(--white);border:1px solid var(--border);border-radius:12px;padding:32px 28px;
+  max-width:360px;width:100%;box-shadow:0 8px 26px rgba(28,47,61,.15);text-align:center;
+}
+.logincard .logo-big{
+  width:56px;height:56px;border-radius:10px;background:var(--ledger-red);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;margin:0 auto 14px;
+}
+.logincard h2{margin:0 0 4px;color:var(--ink);font-size:18px;}
+.logincard .desc{color:var(--ink-soft);font-size:12px;margin-bottom:20px;}
+.logincard .field{margin-bottom:12px;text-align:left;}
+.logincard .field label{display:block;font-size:11px;color:var(--ink-soft);font-weight:700;margin-bottom:5px;text-transform:uppercase;letter-spacing:.3px;}
+.logincard input{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:6px;font-size:14px;font-family:inherit;}
+.logincard input:focus{outline:none;border-color:var(--ledger-red);}
+.logincard .btn{width:100%;margin-top:6px;}
+.loginerr{color:var(--ledger-red);font-size:11.5px;margin-top:8px;min-height:14px;}
+.gearbtn{background:none;border:1px solid #3d5163;color:#dfe6ea;border-radius:6px;padding:6px 11px;font-size:11px;cursor:pointer;}
+.gearbtn:hover{border-color:var(--mustard);color:var(--mustard);}
+
+/* PRINT BILL MODAL */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(28,47,61,.55);display:flex;align-items:center;justify-content:center;
+  z-index:999;padding:16px;
+}
+.billbox{
+  background:#fff;border-radius:8px;max-width:380px;width:100%;padding:26px 24px;
+  box-shadow:0 10px 34px rgba(0,0,0,.25);max-height:90vh;overflow-y:auto;
+}
+.billbox .bhead{text-align:center;border-bottom:2px dashed var(--border);padding-bottom:12px;margin-bottom:12px;}
+.billbox .bhead .bname{font-size:18px;font-weight:800;color:var(--ink);}
+.billbox .bhead .baddr{font-size:11px;color:var(--ink-soft);margin-top:2px;}
+.billbox .bmeta{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-soft);margin-bottom:12px;}
+.billbox table{width:100%;font-size:12.5px;border-collapse:collapse;margin-bottom:10px;}
+.billbox th{background:none;border-bottom:1px solid var(--ink);color:var(--ink);font-size:10.5px;padding:5px 2px;}
+.billbox td{border-bottom:1px dashed var(--border);padding:6px 2px;}
+.billtotals{border-top:2px dashed var(--border);padding-top:10px;margin-top:6px;font-size:13px;}
+.billtotals .brow{display:flex;justify-content:space-between;padding:3px 0;}
+.billtotals .brow.grand{font-weight:800;font-size:15px;border-top:1px solid var(--border);margin-top:4px;padding-top:8px;}
+.billtotals .brow.due{color:var(--ledger-red);font-weight:700;}
+.billfoot{text-align:center;font-size:11px;color:var(--ink-soft);margin-top:16px;border-top:2px dashed var(--border);padding-top:12px;}
+.billbtns{display:flex;gap:8px;margin-top:18px;}
+.billbtns .btn{flex:1;}
+
+@media print{
+  body *{visibility:hidden;}
+  #printArea, #printArea *{visibility:visible;}
+  #printArea{position:absolute;top:0;left:0;width:100%;}
+  .billbtns, .modal-overlay{display:none !important;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="loginwrap">
+  <div class="logincard">
+    <div class="logo-big">TT</div>
+    <h2 id="loginTitle">Tapan Telecom</h2>
+    <div class="desc" id="loginDesc">Admin Login — enter password to continue</div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="loginPassInput" placeholder="Enter password">
+    </div>
+    <div class="field hidden" id="confirmPassField">
+      <label>Confirm Password</label>
+      <input type="password" id="confirmPassInput" placeholder="Re-enter password">
+    </div>
+    <button class="btn btn-red" id="loginSubmitBtn">Login</button>
+    <div class="loginerr" id="loginErr"></div>
+  </div>
+</div>
+
+<div class="app hidden" id="mainApp">
+
+  <div class="header">
+    <div class="brand">
+      <div class="logo">TT</div>
+      <div>
+        <h1>Tapan Telecom</h1>
+        <div class="sub">Shop Sale, Stock &amp; Customer Ledger Manager</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="today" id="todayDate"></div>
+      <button class="gearbtn" id="changePassBtn">Change Password</button>
+      <button class="gearbtn" id="logoutBtn">Logout</button>
+    </div>
+  </div>
+
+  <div class="summary">
+    <div class="sumcard"><div class="n green" id="sumSales">₹0</div><div class="l">Total Sale</div></div>
+    <div class="sumcard"><div class="n" id="sumPurchase">₹0</div><div class="l">Total Purchase</div></div>
+    <div class="sumcard"><div class="n due" id="sumDue">₹0</div><div class="l">Total Due</div></div>
+    <div class="sumcard"><div class="n green" id="sumPaid">₹0</div><div class="l">Total Received</div></div>
+    <div class="sumcard"><div class="n" id="sumProducts">0</div><div class="l">Products</div></div>
+    <div class="sumcard"><div class="n" id="sumCustomers">0</div><div class="l">Customers</div></div>
+  </div>
+
+  <div class="tabbar">
+    <div class="tab active" data-tab="sell">🧾 New Sale</div>
+    <div class="tab" data-tab="purchase">📦 New Purchase</div>
+    <div class="tab" data-tab="products">🛒 Products</div>
+    <div class="tab" data-tab="customers">👥 Customer Khata</div>
+    <div class="tab" data-tab="reports">📊 Reports</div>
+  </div>
+
+  <!-- SELL -->
+  <div class="tabpanel" id="panel-sell">
+    <div class="panel">
+      <h3>New Sale</h3>
+      <div class="panelsub">Record a sale — stock will auto reduce, customer due will auto update if not paid in full.</div>
+      <div class="formrow">
+        <div class="fitem"><label>Customer</label>
+          <select id="saleCustomer"><option value="">-- Cash / Walk-in --</option></select>
+        </div>
+        <div class="fitem"><label>Product</label>
+          <select id="saleProduct"></select>
+        </div>
+        <div class="fitem"><label>Quantity</label>
+          <input type="number" id="saleQty" min="0" step="0.01" placeholder="e.g. 2">
+        </div>
+        <div class="fitem"><label>Rate (auto)</label>
+          <input type="number" id="saleRate" readonly style="background:#f3ead6;">
+        </div>
+        <div class="fitem"><label>Total</label>
+          <input type="text" id="saleTotal" readonly style="background:#f3ead6;font-weight:700;">
+        </div>
+        <div class="fitem"><label>Paid Now (₹)</label>
+          <input type="number" id="salePaid" min="0" placeholder="0">
+        </div>
+        <button class="btn btn-red" id="recordSaleBtn">Record Sale</button>
+      </div>
+      <table>
+        <thead><tr><th>Date</th><th>Bill #</th><th>Customer</th><th>Product</th><th>Qty</th><th>Rate</th><th>Total</th><th>Paid</th><th>Due</th><th>Action</th></tr></thead>
+        <tbody id="salesTableBody"></tbody>
+      </table>
+      <div class="empty hidden" id="salesEmpty">No sales recorded yet.</div>
+    </div>
+  </div>
+
+  <!-- PURCHASE -->
+  <div class="tabpanel hidden" id="panel-purchase">
+    <div class="panel">
+      <h3>New Purchase (Stock In)</h3>
+      <div class="panelsub">Add new stock from wholesaler / supplier — quantity will auto add to inventory.</div>
+      <div class="formrow">
+        <div class="fitem"><label>Product</label>
+          <select id="purchProduct"></select>
+        </div>
+        <div class="fitem"><label>Quantity Bought</label>
+          <input type="number" id="purchQty" min="0" step="0.01" placeholder="e.g. 50">
+        </div>
+        <div class="fitem"><label>Purchase Rate (₹/unit)</label>
+          <input type="number" id="purchRate" min="0" placeholder="e.g. 30">
+        </div>
+        <div class="fitem"><label>Total Cost</label>
+          <input type="text" id="purchTotal" readonly style="background:#f3ead6;font-weight:700;">
+        </div>
+        <button class="btn btn-green" id="recordPurchaseBtn">Add Stock</button>
+      </div>
+      <table>
+        <thead><tr><th>Date</th><th>Product</th><th>Qty Added</th><th>Rate</th><th>Total Cost</th></tr></thead>
+        <tbody id="purchTableBody"></tbody>
+      </table>
+      <div class="empty hidden" id="purchEmpty">No purchases recorded yet.</div>
+    </div>
+  </div>
+
+  <!-- PRODUCTS -->
+  <div class="tabpanel hidden" id="panel-products">
+    <div class="panel">
+      <h3>Products &amp; Stock</h3>
+      <div class="panelsub">Add new items, set/update selling rate, and track available quantity.</div>
+      <div class="formrow">
+        <div class="fitem"><label>Product Name</label><input type="text" id="prodName" placeholder="e.g. Rice (Miniket)"></div>
+        <div class="fitem"><label>Unit</label>
+          <select id="prodUnit"><option>kg</option><option>litre</option><option>pcs</option><option>packet</option><option>dozen</option></select>
+        </div>
+        <div class="fitem"><label>Selling Rate (₹)</label><input type="number" id="prodRate" min="0" placeholder="e.g. 55"></div>
+        <div class="fitem"><label>Opening Stock</label><input type="number" id="prodStock" min="0" step="0.01" placeholder="e.g. 100"></div>
+        <button class="btn btn-red" id="addProductBtn">Add Product</button>
+      </div>
+      <table>
+        <thead><tr><th>Product</th><th>Rate (₹/unit)</th><th>Available Qty</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="productsTableBody"></tbody>
+      </table>
+      <div class="empty hidden" id="productsEmpty">No products added yet. Add your first item above.</div>
+    </div>
+  </div>
+
+  <!-- CUSTOMERS / KHATA -->
+  <div class="tabpanel hidden" id="panel-customers">
+    <div class="panel">
+      <h3>Customer Khata (Balance / Due / Paid)</h3>
+      <div class="panelsub">Track each customer's due amount and payment history.</div>
+      <div class="formrow">
+        <div class="fitem"><label>Customer Name</label><input type="text" id="custName" placeholder="e.g. Ratan Sk."></div>
+        <div class="fitem"><label>Phone (optional)</label><input type="text" id="custPhone" placeholder="e.g. 98XXXXXXXX"></div>
+        <button class="btn btn-red" id="addCustomerBtn">Add Customer</button>
+      </div>
+      <div class="custlist" id="custList"></div>
+      <div class="empty hidden" id="custEmpty">No customers added yet.</div>
+
+      <div id="ledgerDetail" class="hidden">
+        <div class="ledgerbox">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <h3 style="margin:0;" id="ledgerCustName"></h3>
+            <div class="formrow" style="margin:0;">
+              <div class="fitem"><label>Receive Payment (₹)</label><input type="number" id="payAmount" min="0" placeholder="0"></div>
+              <button class="btn btn-green btn-sm" id="receivePaymentBtn">Receive Payment</button>
+            </div>
+          </div>
+          <div id="ledgerEntries"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPORTS -->
+  <div class="tabpanel hidden" id="panel-reports">
+    <div class="panel">
+      <h3>Customer-wise Sale Report</h3>
+      <div class="panelsub">Total purchased, total paid, and current due — per customer.</div>
+      <table>
+        <thead><tr><th>Customer</th><th>Total Purchased</th><th>Total Paid</th><th>Current Due</th></tr></thead>
+        <tbody id="reportTableBody"></tbody>
+      </table>
+      <div class="empty hidden" id="reportEmpty">No sales yet to report.</div>
+    </div>
+    <div class="panel">
+      <h3>Low Stock Alert</h3>
+      <div class="panelsub">Products with quantity below 5 units — restock soon.</div>
+      <table>
+        <thead><tr><th>Product</th><th>Available Qty</th></tr></thead>
+        <tbody id="lowStockBody"></tbody>
+      </table>
+      <div class="empty hidden" id="lowStockEmpty">All products sufficiently stocked.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- PRINT BILL MODAL -->
+<div id="billModal" class="modal-overlay hidden">
+  <div class="billbox" id="printArea">
+    <div class="bhead">
+      <div class="bname">Tapan Telecom</div>
+      <div class="baddr">Retail Bill / Cash Memo</div>
+    </div>
+    <div class="bmeta">
+      <div>Bill No: <b id="billNo"></b></div>
+      <div>Date: <b id="billDate"></b></div>
+    </div>
+    <div class="bmeta" style="margin-top:-6px;">
+      <div>Customer: <b id="billCustomer"></b></div>
+    </div>
+    <table>
+      <thead><tr><th style="text-align:left;">Item</th><th>Qty</th><th>Rate</th><th style="text-align:right;">Amount</th></tr></thead>
+      <tbody id="billItemsBody"></tbody>
+    </table>
+    <div class="billtotals">
+      <div class="brow grand"><span>Total</span><span id="billTotal">₹0</span></div>
+      <div class="brow"><span>Paid</span><span id="billPaid">₹0</span></div>
+      <div class="brow due"><span>Due</span><span id="billDue">₹0</span></div>
+    </div>
+    <div class="billfoot">Thank you for shopping with us!<br>Tapan Telecom</div>
+    <div class="billbtns">
+      <button class="btn btn-outline" id="closeBillBtn">Close</button>
+      <button class="btn btn-red" id="printBillBtn">🖨️ Print</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------------- STORAGE HELPERS (personal, private to this shop owner) ---------------- */
+const STORAGE_PREFIX = 'tapan_telecom_';
+async function load(key, fallback){
+  try{
+    const raw = localStorage.getItem(STORAGE_PREFIX + key);
+    return raw !== null ? JSON.parse(raw) : fallback;
+  } catch(e){ return fallback; }
+}
+async function save(key, value){
+  try{ localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(value)); }catch(e){}
+}
+
+/* ---------------- AUTH (admin password) ---------------- */
+let isSettingUpPassword = false;
+
+async function initAuth(){
+  const existing = await load('admin_password', null);
+  if(existing === null){
+    isSettingUpPassword = true;
+    document.getElementById('loginTitle').textContent = 'Set Admin Password';
+    document.getElementById('loginDesc').textContent = 'First time setup — create a password to protect your shop data.';
+    document.getElementById('confirmPassField').classList.remove('hidden');
+    document.getElementById('loginSubmitBtn').textContent = 'Create Password & Continue';
+  } else {
+    isSettingUpPassword = false;
+    document.getElementById('loginTitle').textContent = 'Tapan Telecom';
+    document.getElementById('loginDesc').textContent = 'Admin Login — enter password to continue';
+    document.getElementById('confirmPassField').classList.add('hidden');
+    document.getElementById('loginSubmitBtn').textContent = 'Login';
+  }
+}
+
+document.getElementById('loginSubmitBtn').addEventListener('click', async ()=>{
+  const errBox = document.getElementById('loginErr');
+  errBox.textContent = '';
+  const pass = document.getElementById('loginPassInput').value;
+
+  if(isSettingUpPassword){
+    const confirm = document.getElementById('confirmPassInput').value;
+    if(!pass || pass.length < 4){ errBox.textContent = 'Password must be at least 4 characters.'; return; }
+    if(pass !== confirm){ errBox.textContent = 'Passwords do not match.'; return; }
+    await save('admin_password', pass);
+    unlockApp();
+  } else {
+    const stored = await load('admin_password', null);
+    if(pass === stored){
+      unlockApp();
+    } else {
+      errBox.textContent = 'Incorrect password. Try again.';
+    }
+  }
+});
+
+document.getElementById('loginPassInput').addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter') document.getElementById('loginSubmitBtn').click();
+});
+document.getElementById('confirmPassInput').addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter') document.getElementById('loginSubmitBtn').click();
+});
+
+function unlockApp(){
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('mainApp').classList.remove('hidden');
+  document.getElementById('loginPassInput').value='';
+  document.getElementById('confirmPassInput').value='';
+  loadAll();
+}
+
+document.getElementById('logoutBtn').addEventListener('click', ()=>{
+  document.getElementById('mainApp').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+  initAuth();
+});
+
+document.getElementById('changePassBtn').addEventListener('click', async ()=>{
+  const oldPass = prompt('Enter current password:');
+  if(oldPass === null) return;
+  const stored = await load('admin_password', null);
+  if(oldPass !== stored){ alert('Incorrect current password.'); return; }
+  const newPass = prompt('Enter new password (min 4 characters):');
+  if(newPass === null) return;
+  if(newPass.length < 4){ alert('Password must be at least 4 characters.'); return; }
+  const confirmPass = prompt('Re-enter new password to confirm:');
+  if(newPass !== confirmPass){ alert('Passwords did not match. Password not changed.'); return; }
+  await save('admin_password', newPass);
+  alert('Password changed successfully.');
+});
+
+let products = [];
+let customers = [];
+let sales = [];
+let purchases = [];
+let activeCustomerId = null;
+
+function money(n){ return '₹' + Number(n).toLocaleString('en-IN', {maximumFractionDigits:2}); }
+function escapeHtml(str){ const d=document.createElement('div'); d.textContent=str; return d.innerHTML; }
+function todayStr(){ return new Date().toLocaleDateString('en-IN', {day:'2-digit',month:'short',year:'numeric'}); }
+
+document.getElementById('todayDate').textContent = todayStr();
+
+/* ---------------- TABS ---------------- */
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    document.querySelectorAll('.tabpanel').forEach(p=>p.classList.add('hidden'));
+    document.getElementById('panel-'+tab.dataset.tab).classList.remove('hidden');
+    if(tab.dataset.tab==='reports') renderReports();
+  });
+});
+
+/* ---------------- PRODUCTS ---------------- */
+async function loadAll(){
+  products = await load('products', []);
+  customers = await load('customers', []);
+  sales = await load('sales', []);
+  purchases = await load('purchases', []);
+  renderProducts();
+  renderCustomers();
+  renderSales();
+  renderPurchases();
+  renderSummary();
+  fillDropdowns();
+}
+
+function renderProducts(){
+  const tbody = document.getElementById('productsTableBody');
+  tbody.innerHTML='';
+  document.getElementById('productsEmpty').classList.toggle('hidden', products.length>0);
+  products.forEach(p=>{
+    const low = p.stock < 5;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${escapeHtml(p.name)} <span style="color:var(--ink-soft);font-size:11px;">(${p.unit})</span></td>
+      <td class="num">${money(p.rate)}</td>
+      <td class="num">${p.stock}</td>
+      <td><span class="badge ${low?'low':'ok'}">${low?'Low Stock':'In Stock'}</span></td>
+      <td class="rowbtns">
+        <button class="btn btn-outline btn-sm" data-editrate="${p.id}">Edit Rate</button>
+        <button class="btn btn-outline btn-sm" data-delprod="${p.id}">Delete</button>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+  tbody.querySelectorAll('[data-editrate]').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      const id = btn.dataset.editrate;
+      const p = products.find(x=>x.id===id);
+      const nr = prompt('New selling rate for '+p.name+' (₹):', p.rate);
+      if(nr!==null && !isNaN(parseFloat(nr))){
+        p.rate = parseFloat(nr);
+        await save('products', products);
+        renderProducts(); fillDropdowns();
+      }
+    });
+  });
+  tbody.querySelectorAll('[data-delprod]').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      if(!confirm('Delete this product?')) return;
+      products = products.filter(x=>x.id!==btn.dataset.delprod);
+      await save('products', products);
+      renderProducts(); fillDropdowns(); renderSummary();
+    });
+  });
+}
+
+document.getElementById('addProductBtn').addEventListener('click', async ()=>{
+  const name = document.getElementById('prodName').value.trim();
+  const unit = document.getElementById('prodUnit').value;
+  const rate = parseFloat(document.getElementById('prodRate').value)||0;
+  const stock = parseFloat(document.getElementById('prodStock').value)||0;
+  if(!name){ alert('Enter product name'); return; }
+  products.push({id: 'p'+Date.now(), name, unit, rate, stock});
+  await save('products', products);
+  ['prodName','prodRate','prodStock'].forEach(id=>document.getElementById(id).value='');
+  renderProducts(); fillDropdowns(); renderSummary();
+});
+
+/* ---------------- CUSTOMERS ---------------- */
+function renderCustomers(){
+  const list = document.getElementById('custList');
+  list.innerHTML='';
+  document.getElementById('custEmpty').classList.toggle('hidden', customers.length>0);
+  customers.forEach(c=>{
+    const due = customerDue(c.id);
+    const div = document.createElement('div');
+    div.className = 'custcard' + (activeCustomerId===c.id ? ' active':'');
+    div.innerHTML = `<div class="cname">${escapeHtml(c.name)}</div>
+      <div class="cphone">${escapeHtml(c.phone||'No phone')}</div>
+      <div class="cdue ${due>0?'pos':'zero'}">${money(due)}</div>`;
+    div.addEventListener('click', ()=>{ activeCustomerId = c.id; renderCustomers(); renderLedgerDetail(); });
+    list.appendChild(div);
+  });
+}
+
+function customerDue(custId){
+  const custSales = sales.filter(s=>s.customerId===custId);
+  let due = 0;
+  custSales.forEach(s=> due += (s.total - s.paid));
+  const payments = customers.find(c=>c.id===custId)?.payments || [];
+  payments.forEach(p=> due -= p.amount);
+  return Math.max(0, Math.round(due*100)/100);
+}
+
+document.getElementById('addCustomerBtn').addEventListener('click', async ()=>{
+  const name = document.getElementById('custName').value.trim();
+  const phone = document.getElementById('custPhone').value.trim();
+  if(!name){ alert('Enter customer name'); return; }
+  customers.push({id:'c'+Date.now(), name, phone, payments:[]});
+  await save('customers', customers);
+  document.getElementById('custName').value=''; document.getElementById('custPhone').value='';
+  renderCustomers(); fillDropdowns(); renderSummary();
+});
+
+function renderLedgerDetail(){
+  const box = document.getElementById('ledgerDetail');
+  if(!activeCustomerId){ box.classList.add('hidden'); return; }
+  const c = customers.find(x=>x.id===activeCustomerId);
+  if(!c){ box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  document.getElementById('ledgerCustName').textContent = c.name + ' — Ledger';
+
+  const entries = [];
+  sales.filter(s=>s.customerId===activeCustomerId).forEach(s=>{
+    entries.push({date:s.date, type:'Sale', desc:s.productName+' x'+s.qty, amount: s.total, note:'Paid ₹'+s.paid+' at sale'});
+  });
+  (c.payments||[]).forEach(p=>{
+    entries.push({date:p.date, type:'Payment', desc:'Cash received', amount: -p.amount, note:''});
+  });
+  entries.sort((a,b)=> new Date(b.date) - new Date(a.date));
+
+  const wrap = document.getElementById('ledgerEntries');
+  wrap.innerHTML='';
+  if(entries.length===0){ wrap.innerHTML = '<div class="empty">No transactions yet.</div>'; }
+  entries.forEach(e=>{
+    const div = document.createElement('div');
+    div.className='ledgerentry';
+    div.innerHTML = `<div><b>${e.type}</b> — ${escapeHtml(e.desc)}<div class="le-note">${e.date} ${e.note?('· '+e.note):''}</div></div>
+      <div class="miniamount ${e.amount>=0?'neg':'pos'}">${e.amount>=0?'+':''}${money(e.amount)}</div>`;
+    wrap.appendChild(div);
+  });
+}
+
+document.getElementById('receivePaymentBtn').addEventListener('click', async ()=>{
+  const amt = parseFloat(document.getElementById('payAmount').value)||0;
+  if(amt<=0){ alert('Enter a valid amount'); return; }
+  const c = customers.find(x=>x.id===activeCustomerId);
+  if(!c) return;
+  c.payments = c.payments||[];
+  c.payments.push({date: todayStr(), amount: amt});
+  await save('customers', customers);
+  document.getElementById('payAmount').value='';
+  renderCustomers(); renderLedgerDetail(); renderSummary();
+});
+
+/* ---------------- SELL ---------------- */
+function fillDropdowns(){
+  const saleCustomer = document.getElementById('saleCustomer');
+  saleCustomer.innerHTML = '<option value="">-- Cash / Walk-in --</option>';
+  customers.forEach(c=>{
+    const opt = document.createElement('option'); opt.value=c.id; opt.textContent=c.name; saleCustomer.appendChild(opt);
+  });
+  const saleProduct = document.getElementById('saleProduct');
+  const purchProduct = document.getElementById('purchProduct');
+  saleProduct.innerHTML=''; purchProduct.innerHTML='';
+  products.forEach(p=>{
+    const o1=document.createElement('option'); o1.value=p.id; o1.textContent=p.name+' ('+p.unit+')'; saleProduct.appendChild(o1);
+    const o2=document.createElement('option'); o2.value=p.id; o2.textContent=p.name+' ('+p.unit+')'; purchProduct.appendChild(o2);
+  });
+  updateSaleRate();
+}
+document.getElementById('saleProduct').addEventListener('change', updateSaleRate);
+document.getElementById('saleQty').addEventListener('input', updateSaleRate);
+function updateSaleRate(){
+  const pid = document.getElementById('saleProduct').value;
+  const p = products.find(x=>x.id===pid);
+  const qty = parseFloat(document.getElementById('saleQty').value)||0;
+  const rate = p ? p.rate : 0;
+  document.getElementById('saleRate').value = rate;
+  document.getElementById('saleTotal').value = money(rate*qty);
+}
+
+document.getElementById('recordSaleBtn').addEventListener('click', async ()=>{
+  const custId = document.getElementById('saleCustomer').value || null;
+  const pid = document.getElementById('saleProduct').value;
+  const qty = parseFloat(document.getElementById('saleQty').value)||0;
+  const p = products.find(x=>x.id===pid);
+  if(!p){ alert('Add a product first'); return; }
+  if(qty<=0){ alert('Enter valid quantity'); return; }
+  if(qty > p.stock){ if(!confirm('Quantity exceeds available stock ('+p.stock+'). Continue anyway?')) return; }
+  const total = Math.round(p.rate*qty*100)/100;
+  let paid = parseFloat(document.getElementById('salePaid').value);
+  if(isNaN(paid)) paid = 0;
+  paid = Math.min(paid, total) >= 0 ? Math.min(paid,total) : total;
+
+  const custName = custId ? (customers.find(c=>c.id===custId)?.name || 'Unknown') : 'Cash Customer';
+  const billNo = 'TT' + String(sales.length+1).padStart(4,'0');
+  const newSale = {id:'s'+Date.now(), billNo, date: todayStr(), customerId: custId, customerName: custName,
+              productId: p.id, productName: p.name, qty, rate: p.rate, total, paid};
+  sales.push(newSale);
+  p.stock = Math.max(0, Math.round((p.stock - qty)*100)/100);
+
+  await save('sales', sales);
+  await save('products', products);
+  document.getElementById('saleQty').value=''; document.getElementById('salePaid').value='';
+  updateSaleRate();
+  renderSales(); renderProducts(); renderCustomers(); renderLedgerDetail(); renderSummary();
+  openBill(newSale);
+});
+
+function openBill(s){
+  document.getElementById('billNo').textContent = s.billNo || s.id;
+  document.getElementById('billDate').textContent = s.date;
+  document.getElementById('billCustomer').textContent = s.customerName;
+  document.getElementById('billItemsBody').innerHTML =
+    `<tr><td>${escapeHtml(s.productName)}</td><td style="text-align:center;">${s.qty}</td>
+     <td style="text-align:right;">${money(s.rate)}</td><td style="text-align:right;">${money(s.total)}</td></tr>`;
+  document.getElementById('billTotal').textContent = money(s.total);
+  document.getElementById('billPaid').textContent = money(s.paid);
+  const due = s.total - s.paid;
+  document.getElementById('billDue').textContent = money(due);
+  document.getElementById('billModal').classList.remove('hidden');
+}
+document.getElementById('closeBillBtn').addEventListener('click', ()=>{
+  document.getElementById('billModal').classList.add('hidden');
+});
+document.getElementById('printBillBtn').addEventListener('click', ()=>{
+  window.print();
+});
+
+function renderSales(){
+  const tbody = document.getElementById('salesTableBody');
+  tbody.innerHTML='';
+  document.getElementById('salesEmpty').classList.toggle('hidden', sales.length>0);
+  sales.slice().reverse().forEach(s=>{
+    const due = s.total - s.paid;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${s.date}</td><td>${s.billNo||'-'}</td><td>${escapeHtml(s.customerName)}</td><td>${escapeHtml(s.productName)}</td>
+      <td class="num">${s.qty}</td><td class="num">${money(s.rate)}</td><td class="num">${money(s.total)}</td>
+      <td class="num">${money(s.paid)}</td><td class="num"><span class="badge ${due>0?'due':'clear'}">${money(due)}</span></td>
+      <td><button class="btn btn-outline btn-sm" data-printbill="${s.id}">🖨️ Print</button></td>`;
+    tbody.appendChild(tr);
+  });
+  tbody.querySelectorAll('[data-printbill]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const s = sales.find(x=>x.id===btn.dataset.printbill);
+      if(s) openBill(s);
+    });
+  });
+}
+
+/* ---------------- PURCHASE ---------------- */
+document.getElementById('purchQty').addEventListener('input', updatePurchTotal);
+document.getElementById('purchRate').addEventListener('input', updatePurchTotal);
+function updatePurchTotal(){
+  const qty = parseFloat(document.getElementById('purchQty').value)||0;
+  const rate = parseFloat(document.getElementById('purchRate').value)||0;
+  document.getElementById('purchTotal').value = money(qty*rate);
+}
+
+document.getElementById('recordPurchaseBtn').addEventListener('click', async ()=>{
+  const pid = document.getElementById('purchProduct').value;
+  const p = products.find(x=>x.id===pid);
+  const qty = parseFloat(document.getElementById('purchQty').value)||0;
+  const rate = parseFloat(document.getElementById('purchRate').value)||0;
+  if(!p){ alert('Add a product first'); return; }
+  if(qty<=0){ alert('Enter valid quantity'); return; }
+  const total = Math.round(qty*rate*100)/100;
+  purchases.push({id:'pu'+Date.now(), date: todayStr(), productId:p.id, productName:p.name, qty, rate, total});
+  p.stock = Math.round((p.stock + qty)*100)/100;
+  await save('purchases', purchases);
+  await save('products', products);
+  document.getElementById('purchQty').value=''; document.getElementById('purchRate').value='';
+  updatePurchTotal();
+  renderPurchases(); renderProducts(); renderSummary(); fillDropdowns();
+});
+
+function renderPurchases(){
+  const tbody = document.getElementById('purchTableBody');
+  tbody.innerHTML='';
+  document.getElementById('purchEmpty').classList.toggle('hidden', purchases.length>0);
+  purchases.slice().reverse().forEach(pu=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${pu.date}</td><td>${escapeHtml(pu.productName)}</td><td class="num">${pu.qty}</td>
+      <td class="num">${money(pu.rate)}</td><td class="num">${money(pu.total)}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+/* ---------------- REPORTS ---------------- */
+function renderReports(){
+  const tbody = document.getElementById('reportTableBody');
+  tbody.innerHTML='';
+  const rows = customers.map(c=>{
+    const custSales = sales.filter(s=>s.customerId===c.id);
+    const totalPurchased = custSales.reduce((a,s)=>a+s.total,0);
+    const totalPaidAtSale = custSales.reduce((a,s)=>a+s.paid,0);
+    const extraPayments = (c.payments||[]).reduce((a,p)=>a+p.amount,0);
+    const totalPaid = totalPaidAtSale + extraPayments;
+    const due = Math.max(0, Math.round((totalPurchased-totalPaid)*100)/100);
+    return {name:c.name, totalPurchased, totalPaid, due};
+  }).filter(r=>r.totalPurchased>0 || r.totalPaid>0);
+  document.getElementById('reportEmpty').classList.toggle('hidden', rows.length>0);
+  rows.forEach(r=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${escapeHtml(r.name)}</td><td class="num">${money(r.totalPurchased)}</td>
+      <td class="num">${money(r.totalPaid)}</td><td class="num"><span class="badge ${r.due>0?'due':'clear'}">${money(r.due)}</span></td>`;
+    tbody.appendChild(tr);
+  });
+
+  const lowBody = document.getElementById('lowStockBody');
+  lowBody.innerHTML='';
+  const lowStock = products.filter(p=>p.stock<5);
+  document.getElementById('lowStockEmpty').classList.toggle('hidden', lowStock.length>0);
+  lowStock.forEach(p=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${escapeHtml(p.name)}</td><td class="num"><span class="badge low">${p.stock} ${p.unit}</span></td>`;
+    lowBody.appendChild(tr);
+  });
+}
+
+/* ---------------- SUMMARY ---------------- */
+function renderSummary(){
+  const totalSales = sales.reduce((a,s)=>a+s.total,0);
+  const totalPurchase = purchases.reduce((a,p)=>a+p.total,0);
+  const totalPaidAtSale = sales.reduce((a,s)=>a+s.paid,0);
+  const totalExtraPayments = customers.reduce((a,c)=>a+((c.payments||[]).reduce((x,p)=>x+p.amount,0)),0);
+  const totalReceived = totalPaidAtSale + totalExtraPayments;
+  const totalDue = Math.max(0, Math.round((totalSales-totalReceived)*100)/100);
+
+  document.getElementById('sumSales').textContent = money(totalSales);
+  document.getElementById('sumPurchase').textContent = money(totalPurchase);
+  document.getElementById('sumDue').textContent = money(totalDue);
+  document.getElementById('sumPaid').textContent = money(totalReceived);
+  document.getElementById('sumProducts').textContent = products.length;
+  document.getElementById('sumCustomers').textContent = customers.length;
+}
+
+initAuth();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
